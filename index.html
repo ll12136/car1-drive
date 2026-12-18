@@ -1,0 +1,103 @@
+<!DOCTYPE html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CAR1 无线驾驶台</title>
+<style>*{box-sizing:border-box}body{background:#101a21;color:#ecf5f4;font:16px system-ui;margin:0}main{max-width:430px;margin:auto;padding:20px}header,section,label{display:flex;align-items:center;justify-content:space-between}header{letter-spacing:2px}#state{color:#7ce8d1;letter-spacing:0}section{margin:18px 0;background:#1c2b37;border-radius:18px;padding:16px 24px}small{color:#a6b9c6}b{font-size:30px;font-variant-numeric:tabular-nums;display:block}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:16px 0}button{border:0;background:#283e4e;color:white;border-radius:16px;font:600 17px system-ui;min-height:76px;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}button.on,#arm{background:#76e6c9;color:#092433}button:disabled{opacity:.38}#halt{background:#bf3945}#arm{width:100%;min-height:50px}input{accent-color:#76e6c9;width:54%}p{text-align:center;color:#b6c9cf;font-size:14px}</style>
+<main><header><strong>CAR1 / USB</strong><span id="state">连接中</span></header><button id="link" style="width:100%;min-height:50px;margin-top:18px">连接无线 DAP</button>
+<section><div><small>左轮 · 转/秒</small><b id="l">—</b></div><div><small>右轮 · 转/秒</small><b id="r">—</b></div></section>
+<label>目标速度<input id="speed" type="range" min="25" max="75" step="5" value="30"><output id="val">0.30</output></label>
+<nav><i></i><button data-d="up" disabled>前进 ↑</button><i></i>
+<button data-d="left" disabled>↶ 左转</button><button id="halt">停车</button><button data-d="right" disabled>右转 ↷</button>
+<i></i><button data-d="down" disabled>后退 ↓</button></nav>
+<button id="arm" disabled>解锁遥控</button>
+<p>按住方向行驶，松手停车 · 红键只停车 · 断线锁定</p><p id="note">确认周围安全后再解锁</p></main>
+<script>
+let port,reader,writer,timer,seq=0,rx='',last=0,data=null,armed=false,held=null,ptr,busy=false,closing=false,prev=null,errors=[],since=0;
+const $=s=>document.getElementById(s),buttons=[...document.querySelectorAll('[data-d]')];
+function frame(i,l,r,ack){
+ const x=Uint8Array.of(165,i,l,-r,ack?82:81,0);
+ for(let j=0;j<5;j++){
+  x[5]^=x[j];for(let k=0;k<8;k++)x[5]=(x[5]<<1)^((x[5]&128)?7:0)
+ }return x
+}
+function release(){held?.classList.remove('on');held=null}
+function lock(reason){release();armed=false;$('note').textContent=reason;render()}
+function render(){
+ const ok=data&&data[6]&&!data[1]&&!closing;
+ $('state').textContent=!port?'未连接':!data?'等待 DAP2':data[1]?'保护 F'+data[1]:data[0]?'行驶中':armed?'已解锁':'已锁定';
+ $('arm').textContent=armed?'锁定并停车':'解锁遥控';
+ $('arm').disabled=!armed&&(!ok||data[0]||Math.abs(data[2])>=40||Math.abs(data[3])>=40);
+ $('l').textContent=data?(data[2]/1000).toFixed(2):'—';
+ $('r').textContent=data?(-data[3]/1000).toFixed(2):'—';
+ buttons.forEach(b=>b.disabled=!armed||!ok)
+}
+function parse(line){
+ if(!/^DAP2 [01] (?:[0-7]|6[0-9])( -?\d{1,6}){4} [01] \d{1,10} \d{1,2}\r?$/.test(line))return;
+ const t=performance.now();
+ if(last&&t-last>400)lock('反馈超时，请重新解锁');
+ last=t;data=line.split(' ').slice(1).map(Number);
+ if(prev!==null&&prev!==data[7]){
+  release();errors=errors.filter(x=>t-x<2000);
+  for(let i=0;i<Math.min(3,data[7]-prev);i++)errors.push(t);
+  if(errors.length>=3||data[7]<prev)lock('连续异常或主控复位');
+  else $('note').textContent='串口异常 F'+data[8]+'，请松开后重新按键'
+ }
+ prev=data[7];
+ if(data[1]>=60){release();since=since||t;if(t-since>850)lock('串口持续异常')}
+ else {since=0;if(data[1]||!data[6])lock('等待主控就绪')}
+ render()
+}
+let tick=0;
+async function pump(){
+ if(!writer||closing)return;
+ const t=performance.now();
+ if(tick&&t-tick>210)lock('浏览器延迟，请重新解锁');
+ tick=t;
+ if(data&&t-last>400){data=null;lock('串口失联')}
+ if(busy||!data)return;
+ const v=Number($('speed').value);
+ const d=armed&&held&&!document.hidden&&!data[1]&&data[6]?held.dataset.d:'idle';
+ const [l,r]={up:[v,v],down:[-v,-v],left:[0,v],right:[v,0],idle:[0,0]}[d];
+ busy=true;
+ try{await writer.write(frame(++seq,l,r,data[1]&&data[1]!==7))}
+ catch{disconnect()}finally{busy=false}
+}
+async function readLoop(){
+ const dec=new TextDecoder();
+ try{while(reader&&!closing){
+  const {value,done}=await reader.read();if(done)break;
+  rx+=dec.decode(value);const lines=rx.split('\n');rx=lines.pop();if(rx.length>180)rx='';
+  for(const line of lines)parse(line)
+ }}catch{}finally{if(!closing)disconnect()}
+}
+async function disconnect(){
+ if(closing)return;
+ closing=true;clearInterval(timer);lock('已断开');$('link').disabled=true;
+ try{if(writer&&data)await writer.write(frame(++seq,0,0,false))}catch{}
+ try{await reader?.cancel()}catch{}
+ try{reader?.releaseLock();writer?.releaseLock();await port?.close()}catch{}
+ reader=writer=port=data=prev=null;last=tick=since=0;rx='';errors=[];closing=false;
+ $('link').textContent='连接无线 DAP';$('link').disabled=false;render()
+}
+$('link').onclick=async()=>{
+ if(port)return disconnect();
+ if(!navigator.serial){$('note').textContent='请用电脑 Chrome 或 Edge 打开本页';return}
+ $('link').disabled=true;
+ try{
+  const p=await navigator.serial.requestPort({filters:[{usbVendorId:0xfaed,usbProductId:0x4873}]});
+  await p.open({baudRate:115200});port=p;reader=p.readable.getReader();writer=p.writable.getWriter();
+  $('link').textContent='断开串口';lock('等待小车回传，确认安全后再解锁');readLoop();timer=setInterval(pump,45)
+ }catch(e){await disconnect();$('note').textContent='连接未完成，请先关闭手机控制页并选择 DAP：'+e.name}
+ finally{$('link').disabled=false}
+};
+$('speed').oninput=()=> $('val').textContent=($('speed').value/100).toFixed(2);
+$('arm').onclick=()=>{if(armed){lock('手动锁定');pump()}else if(data&&performance.now()-last<250&&!data[1]&&data[6]&&!document.hidden){armed=true;$('note').textContent='按住方向行驶，松手停车';render()}};
+$('halt').onpointerdown=()=>{release();pump()};
+for(const b of buttons){
+ b.onpointerdown=e=>{if(!armed||held||e.button!==0)return;e.preventDefault();ptr=e.pointerId;b.setPointerCapture(ptr);held=b;b.classList.add('on');pump()};
+ b.onpointerup=b.onpointercancel=b.onlostpointercapture=b.onpointerleave=e=>{if(held===b&&ptr===e.pointerId){release();pump()}};
+ b.oncontextmenu=e=>e.preventDefault()
+}
+window.onblur=()=>{release();pump()};
+window.onpagehide=()=>{lock('已离开');pump()};
+document.onvisibilitychange=()=>{if(document.hidden){lock('页面进入后台');pump()}};
+render();
+
+</script></html>
