@@ -72,10 +72,8 @@ button{border-radius:2px;background:#0004;border-color:#ffffff55}
 .bar,.modules{background:rgba(0,0,0,.35);backdrop-filter:blur(12px);border-block:1px solid #ffffff29}
 .bar{color:white;padding:14px 20px}
 i{transform:skewX(-16deg);border-radius:0;height:10px}
-#strip i.lit{background:white;box-shadow:0 0 10px #ffffff40}
-#strip i:nth-child(n+17).lit{background:var(--blue);box-shadow:0 0 10px #00f0ff60}
-#strip i:nth-child(n+26){background:#ff2e4d44}
-#strip i:nth-child(n+26).lit{background:var(--red);box-shadow:0 0 10px #ff2e4d80}
+#strip i.lit{background:var(--tone);box-shadow:0 0 8px color-mix(in srgb,var(--tone) 38%,transparent)}
+#strip i:nth-child(n+32):not(.lit){background:#ff2e4d44}
 .cluster{grid-template-columns:1fr .86fr 1fr;gap:0}
 .card{padding:0}
 .dial{background:radial-gradient(circle,#050d19a8 20%,transparent 68%)}
@@ -84,21 +82,24 @@ i{transform:skewX(-16deg);border-radius:0;height:10px}
 .dial .zone{stroke:var(--red);stroke-width:5;filter:drop-shadow(0 0 4px #ff2e4d88)}
 .dial .tip{transform-origin:160px 160px;fill:white;filter:drop-shadow(0 0 4px white)}
 .dial .hot{fill:var(--red);filter:drop-shadow(0 0 5px var(--red))}
-.dial text{fill:white;font-family:Arial,sans-serif;font-weight:800;font-style:italic}
+.dial text{fill:white;font-family:Arial,sans-serif;font-weight:900;font-style:italic;letter-spacing:.065em;transform-box:fill-box;transform-origin:center;transform:skewX(-7deg);paint-order:stroke;stroke:currentColor;stroke-width:.3px}
 .reading{font-weight:700;font-style:italic;color:#dbe8f6}
 .reading b{font-size:clamp(32px,5.7vw,72px);letter-spacing:0;color:white;text-shadow:0 0 22px #ccedff44;line-height:1.1;padding-right:.08em}
 .rim path:first-child{stroke:#ffffff2b}
 nav{width:84%;gap:5%}
-nav button:not(#halt){position:relative;border:0;border-radius:0;background:#ffffff80;clip-path:polygon(18% 0,100% 0,100% 82%,82% 100%,0 100%,0 18%);isolation:isolate;color:white}
-nav button:not(#halt):before{content:"";position:absolute;inset:1px;clip-path:inherit;background:#122236ed;z-index:-1}
-nav button.on:not(#halt),nav button.on:not(#halt):before{background:var(--blue);color:#05101b}
+nav button:not(#halt){position:relative;border:0;border-radius:0;background:none;isolation:isolate;color:white}
+nav button:not(#halt):before{content:"";position:absolute;inset:1px 5%;transform:skewX(-10deg);border:1px solid #ffffff80;background:rgba(12,28,46,.55);z-index:-1;pointer-events:none}
+nav button.on:not(#halt){color:#05101b}
+nav button.on:not(#halt):before{background:var(--blue);border-color:var(--blue);box-shadow:0 0 18px #00f0ff77}
 nav svg{width:46%}
 #halt{background:var(--red);border:2px solid #ff8192;box-shadow:0 0 22px #ff2e4d55}
 #halt:active{background:#bf0026}
 .modules{margin-top:0;gap:0;grid-template-columns:1fr 1fr .85fr}
 .module{padding:14px 26px;gap:3px}
 .module+.module{border-left:1px solid #ffffff24}
-.module:last-child{display:flex;flex-direction:row;align-items:center;gap:12px}
+.module:last-child{flex-direction:column;align-items:stretch;gap:3px}
+.keys{display:flex;align-items:center;height:36px}
+.module #arm{flex:none;margin:0 5px 0 4px;width:auto}
 #arm{position:relative;overflow:hidden;background:white;color:#050d19;font-weight:900;font-size:16px;flex:1}
 #arm:disabled{color:#3c4856;background:#d6dfe9}
 .live #arm{background:var(--blue);color:#05101b}
@@ -111,7 +112,7 @@ input::-webkit-slider-thumb{background:var(--blue);box-shadow:0 0 9px #00f0ff77}
 .cluster,.modules{grid-template-columns:1fr 1fr}.bar{padding:10px;font-size:11px}
 .dial text{font-size:18px}.reading b{font-size:clamp(30px,8.6vw,42px)}
 .wheel{width:clamp(215px,33svh,305px)}.modules{margin-top:10px}
-.module:last-child{border-left:0;border-top:1px solid #ffffff24;padding:9px 14px}#arm{flex:none}
+.module:last-child{border-left:0;border-top:1px solid #ffffff24;padding:7px 14px 11px}.keys{height:20px}
 }
 </style></head><body><svg class="land" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
 <path fill="#122338" d="M0 405L110 346 215 389 310 354 480 423 600 430 764 390 823 402 978 308 1090 362 1200 327V800H0Z"/>
@@ -119,7 +120,7 @@ input::-webkit-slider-thumb{background:var(--blue);box-shadow:0 0 9px #00f0ff77}
 <g stroke="#75dfff" opacity=".11"><path d="M600 448L-2700 800"/><path d="M600 448L-2400 800"/><path d="M600 448L-2100 800"/><path d="M600 448L-1800 800"/><path d="M600 448L-1500 800"/><path d="M600 448L-1200 800"/><path d="M600 448L-900 800"/><path d="M600 448L-600 800"/><path d="M600 448L-300 800"/><path d="M600 448L0 800"/><path d="M600 448L300 800"/><path d="M600 448L600 800"/><path d="M600 448L900 800"/><path d="M600 448L1200 800"/><path d="M600 448L1500 800"/><path d="M600 448L1800 800"/><path d="M600 448L2100 800"/><path d="M600 448L2400 800"/><path d="M600 448L2700 800"/><path d="M600 448L3000 800"/><path d="M600 448L3300 800"/><path d="M600 448L3600 800"/><path d="M600 448L3900 800"/>
 <path d="M0 467H1200M0 478H1200M0 495H1200M0 521H1200M0 561H1200M0 620H1200M0 716H1200"/></g></svg><main>
 <header><div class="brand"><strong>CAR1</strong><span>驾驶舱</span></div><div class="status"><span id="state" role="status">连接中</span><button id="link">连接无线 DAP</button></div></header>
-<div class="bar">平均转速<div id="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>0 — 1.0 转/秒</div>
+<div class="bar">平均转速<div id="strip"><i style="--tone:rgb(255 255 255)"></i><i style="--tone:rgb(247 255 255)"></i><i style="--tone:rgb(238 254 255)"></i><i style="--tone:rgb(230 254 255)"></i><i style="--tone:rgb(221 253 255)"></i><i style="--tone:rgb(213 253 255)"></i><i style="--tone:rgb(204 252 255)"></i><i style="--tone:rgb(195 252 255)"></i><i style="--tone:rgb(187 251 255)"></i><i style="--tone:rgb(179 251 255)"></i><i style="--tone:rgb(170 250 255)"></i><i style="--tone:rgb(162 250 255)"></i><i style="--tone:rgb(153 249 255)"></i><i style="--tone:rgb(145 249 255)"></i><i style="--tone:rgb(136 248 255)"></i><i style="--tone:rgb(128 248 255)"></i><i style="--tone:rgb(119 247 255)"></i><i style="--tone:rgb(111 247 255)"></i><i style="--tone:rgb(102 246 255)"></i><i style="--tone:rgb(94 246 255)"></i><i style="--tone:rgb(85 245 255)"></i><i style="--tone:rgb(77 245 255)"></i><i style="--tone:rgb(68 244 255)"></i><i style="--tone:rgb(59 244 255)"></i><i style="--tone:rgb(51 243 255)"></i><i style="--tone:rgb(42 243 255)"></i><i style="--tone:rgb(34 242 255)"></i><i style="--tone:rgb(25 242 255)"></i><i style="--tone:rgb(17 241 255)"></i><i style="--tone:rgb(8 241 255)"></i><i style="--tone:rgb(0 240 255)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i><i style="--tone:var(--red)"></i></div>0 — 1.0 转/秒</div>
 <div class="cluster">
 <div class="card"><div class="dial">
 <svg viewBox="0 0 320 320" aria-hidden="true">
