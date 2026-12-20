@@ -3,7 +3,7 @@
 <title>CAR1 / 赛车驾驶舱</title>
 <style>
 *{box-sizing:border-box}
-:root{color-scheme:dark;--blue:#38BDF8;--muted:#64748B;--rail:#1E293B;--line:1px solid rgba(255,255,255,.08);--hover:rgba(255,255,255,.18)}
+:root{color-scheme:dark;--blue:#00F0FF;--muted:#64748B;--rail:#1E293B;--line:1px solid rgba(255,255,255,.08);--hover:rgba(255,255,255,.18)}
 body{margin:0;min-height:100svh;display:grid;align-items:center;background:#0B0D10;color:#F1F5F9;font:15px/1.4 "Segoe UI","Microsoft YaHei",sans-serif}
 main{width:min(1160px,94%);margin:24px auto}
 header,.status,.bar,.flex,footer,#state,.brand{display:flex;align-items:center;justify-content:space-between;gap:14px}
@@ -56,19 +56,82 @@ main{width:95%;margin:12px auto}header{padding-bottom:12px}.brand,.status{gap:7p
 output,samp{font-size:18px}.digits{font-size:10px}.balance{gap:2px}footer{display:block;text-align:center;font-size:12px}footer p{margin:4px}
 }
 @media(max-width:360px){.brand span{display:none}.flex{gap:3px}}
-</style></head><body><main>
+
+/* Night stage */
+:root{--blue:#00F0FF;--red:#FF2E4D;--muted:#b4c3d5;--rail:#ffffff24}
+body{background:radial-gradient(ellipse at 48% 59%,#28516a65,transparent 62%),linear-gradient(#080f1c,#182c42 56%,#07101c 85%);color:white}
+.land{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.brand strong,.reading b,output,samp,.bar,.keys,.heading,label{font-family:Arial,"Microsoft YaHei",sans-serif;font-weight:900;font-style:italic}
+.brand strong{font-size:35px;letter-spacing:-2px;color:white}
+.brand strong:before{content:"";display:inline-block;width:24px;height:.72em;margin-right:9px;transform:skew(-20deg);background:linear-gradient(90deg,var(--blue) 20%,transparent 20% 31%,var(--blue) 31% 56%,transparent 56% 67%,white 67%)}
+.brand span{font-weight:700;font-style:italic;font-size:16px;letter-spacing:2px}
+#state:before{background:#8193a9}.connected #state:before{background:var(--blue);box-shadow:0 0 10px var(--blue)}
+button{border-radius:2px;background:#0004;border-color:#ffffff55}
+#link,#arm{transform:skewX(-12deg);margin-right:5px}
+.bar,.card,.module{border:0;border-radius:0;background:transparent}
+.bar,.modules{background:rgba(0,0,0,.35);backdrop-filter:blur(12px);border-block:1px solid #ffffff29}
+.bar{color:white;padding:14px 20px}
+i{transform:skewX(-16deg);border-radius:0;height:10px}
+#strip i.lit{background:white;box-shadow:0 0 10px #ffffff40}
+#strip i:nth-child(n+17).lit{background:var(--blue);box-shadow:0 0 10px #00f0ff60}
+#strip i:nth-child(n+26){background:#ff2e4d44}
+#strip i:nth-child(n+26).lit{background:var(--red);box-shadow:0 0 10px #ff2e4d80}
+.cluster{grid-template-columns:1fr .86fr 1fr;gap:0}
+.card{padding:0}
+.dial{background:radial-gradient(circle,#050d19a8 20%,transparent 68%)}
+.dial path{stroke-width:4;stroke-linecap:butt}
+.dial .progress{stroke:white;filter:drop-shadow(0 0 3px #ffffff77)}
+.dial .zone{stroke:var(--red);stroke-width:5;filter:drop-shadow(0 0 4px #ff2e4d88)}
+.dial .tip{transform-origin:160px 160px;fill:white;filter:drop-shadow(0 0 4px white)}
+.dial .hot{fill:var(--red);filter:drop-shadow(0 0 5px var(--red))}
+.dial text{fill:white;font-family:Arial,sans-serif;font-weight:800;font-style:italic}
+.reading{font-weight:700;font-style:italic;color:#dbe8f6}
+.reading b{font-size:clamp(32px,5.7vw,72px);letter-spacing:0;color:white;text-shadow:0 0 22px #ccedff44;line-height:1.1;padding-right:.08em}
+.rim path:first-child{stroke:#ffffff2b}
+nav{width:84%;gap:5%}
+nav button:not(#halt){position:relative;border:0;border-radius:0;background:#ffffff80;clip-path:polygon(18% 0,100% 0,100% 82%,82% 100%,0 100%,0 18%);isolation:isolate;color:white}
+nav button:not(#halt):before{content:"";position:absolute;inset:1px;clip-path:inherit;background:#122236ed;z-index:-1}
+nav button.on:not(#halt),nav button.on:not(#halt):before{background:var(--blue);color:#05101b}
+nav svg{width:46%}
+#halt{background:var(--red);border:2px solid #ff8192;box-shadow:0 0 22px #ff2e4d55}
+#halt:active{background:#bf0026}
+.modules{margin-top:0;gap:0;grid-template-columns:1fr 1fr .85fr}
+.module{padding:14px 26px;gap:3px}
+.module+.module{border-left:1px solid #ffffff24}
+.module:last-child{display:flex;flex-direction:row;align-items:center;gap:12px}
+#arm{position:relative;overflow:hidden;background:white;color:#050d19;font-weight:900;font-size:16px;flex:1}
+#arm:disabled{color:#3c4856;background:#d6dfe9}
+.live #arm{background:var(--blue);color:#05101b}
+#arm:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 32%,#00f0ff90 50%,transparent 68%);transform:translateX(-110%)}
+@media(prefers-reduced-motion:no-preference){#arm:hover:after{transform:translateX(110%);transition:.55s}}
+input::-webkit-slider-thumb{background:var(--blue);box-shadow:0 0 9px #00f0ff77}
+@media(max-width:970px){.module{padding:12px}.keys{font-size:13px}#arm{padding:0 8px}}
+@media(max-width:800px){
+.brand strong{font-size:22px}.brand strong:before{width:14px;margin-right:6px}.brand span{font-size:13px;letter-spacing:0}
+.cluster,.modules{grid-template-columns:1fr 1fr}.bar{padding:10px;font-size:11px}
+.dial text{font-size:18px}.reading b{font-size:clamp(30px,8.6vw,42px)}
+.wheel{width:clamp(215px,33svh,305px)}.modules{margin-top:10px}
+.module:last-child{border-left:0;border-top:1px solid #ffffff24;padding:9px 14px}#arm{flex:none}
+}
+</style></head><body><svg class="land" viewBox="0 0 1200 800" preserveAspectRatio="none" aria-hidden="true">
+<path fill="#122338" d="M0 405L110 346 215 389 310 354 480 423 600 430 764 390 823 402 978 308 1090 362 1200 327V800H0Z"/>
+<path fill="#0a1525" d="M0 362L180 424 242 407 415 449 617 458 778 451 935 391 1020 412 1200 350V800H0Z"/>
+<g stroke="#75dfff" opacity=".11"><path d="M600 448L-2700 800"/><path d="M600 448L-2400 800"/><path d="M600 448L-2100 800"/><path d="M600 448L-1800 800"/><path d="M600 448L-1500 800"/><path d="M600 448L-1200 800"/><path d="M600 448L-900 800"/><path d="M600 448L-600 800"/><path d="M600 448L-300 800"/><path d="M600 448L0 800"/><path d="M600 448L300 800"/><path d="M600 448L600 800"/><path d="M600 448L900 800"/><path d="M600 448L1200 800"/><path d="M600 448L1500 800"/><path d="M600 448L1800 800"/><path d="M600 448L2100 800"/><path d="M600 448L2400 800"/><path d="M600 448L2700 800"/><path d="M600 448L3000 800"/><path d="M600 448L3300 800"/><path d="M600 448L3600 800"/><path d="M600 448L3900 800"/>
+<path d="M0 467H1200M0 478H1200M0 495H1200M0 521H1200M0 561H1200M0 620H1200M0 716H1200"/></g></svg><main>
 <header><div class="brand"><strong>CAR1</strong><span>驾驶舱</span></div><div class="status"><span id="state" role="status">连接中</span><button id="link">连接无线 DAP</button></div></header>
 <div class="bar">平均转速<div id="strip"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>0 — 1.0 转/秒</div>
 <div class="cluster">
 <div class="card"><div class="dial">
 <svg viewBox="0 0 320 320" aria-hidden="true">
 <path d="M 56.077 220 A 120 120 0 1 1 263.923 220"/><path d="M 56.077 220 A 120 120 0 1 1 263.923 220" pathLength="100" id="arcl" class="progress"/>
-<text x="160" y="23">0.5</text><text x="42" y="244">0.0</text><text x="278" y="244">1.0</text></svg>
+<path class="zone" d="M274.127 122.918 A120 120 0 0 1 263.923 220"/>
+<g class="ticks"></g><polygon class="tip" points="157,33 163,33 160,69"/>
+<text x="160" y="23">0.5</text><text x="42" y="244">0.0</text><text style="fill:#FF2E4D" x="278" y="244">1.0</text></svg>
 <div class="reading">左轮<b id="l">—</b>转/秒</div></div></div>
 <div class="card control"><div class="wheel">
 <svg class="rim" viewBox="0 0 320 320" aria-hidden="true" fill="none" stroke-linecap="round">
 <path d="M25 82 A153 153 0 0 1 295 82" stroke="#1E293B" stroke-width="2"/>
-<path d="M145 7.74 A153 153 0 0 1 175 7.74" stroke="#38BDF8" stroke-width="4"/></svg>
+<path d="M145 7.74 A153 153 0 0 1 175 7.74" stroke="#00F0FF" stroke-width="4"/></svg>
 <nav aria-label="方向控制"><button data-d="up" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><path transform="rotate(0 16 16)" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3" d="M7 15l9-9 9 9m-9-9v20"/></svg>前进</button>
 <button data-d="left" disabled><svg aria-hidden="true" viewBox="0 0 32 32"><path transform="rotate(-90 16 16)" stroke="currentColor" fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.3" d="M7 15l9-9 9 9m-9-9v20"/></svg>左转</button>
 <button id="halt">停车</button>
@@ -77,7 +140,9 @@ output,samp{font-size:18px}.digits{font-size:10px}.balance{gap:2px}footer{displa
 <div class="card"><div class="dial">
 <svg viewBox="0 0 320 320" aria-hidden="true">
 <path d="M 56.077 220 A 120 120 0 1 1 263.923 220"/><path d="M 56.077 220 A 120 120 0 1 1 263.923 220" pathLength="100" id="arcr" class="progress"/>
-<text x="160" y="23">0.5</text><text x="42" y="244">0.0</text><text x="278" y="244">1.0</text></svg>
+<path class="zone" d="M274.127 122.918 A120 120 0 0 1 263.923 220"/>
+<g class="ticks"></g><polygon class="tip" points="157,33 163,33 160,69"/>
+<text x="160" y="23">0.5</text><text x="42" y="244">0.0</text><text style="fill:#FF2E4D" x="278" y="244">1.0</text></svg>
 <div class="reading">右轮<b id="r">—</b>转/秒</div></div></div>
 </div>
 <div class="modules">
@@ -182,6 +247,16 @@ render();
 <script>
 (()=>{
  const el=id=>document.getElementById(id), strip=el('strip').children, balance=document.querySelector('.balance').children;
+
+ // 240 degree sweep, 50 intervals, redline starts at 80%.
+ for(const group of document.querySelectorAll('.ticks')){
+  for(let i=0;i<=50;i++){
+   const tick=document.createElementNS('http://www.w3.org/2000/svg','line');
+   const major=i%5===0;
+   for(const [k,v] of Object.entries({x1:160,x2:160,y1:48,y2:major?63:55,stroke:i>=40?'#FF2E4D':'white','stroke-width':major?2.4:1,opacity:major?1:.65,transform:'rotate('+(-120+i*4.8)+' 160 160)'}))tick.setAttribute(k,v);
+   group.appendChild(tick);
+  }
+ }
  let prev='';
  function update(){
   const a=parseFloat(el('l').textContent),b=parseFloat(el('r').textContent),ok=Number.isFinite(a+b);
@@ -190,6 +265,10 @@ render();
   // Normalized arc length: 0.50 rps ends at twelve o'clock.
   for(const [id,value] of [['l',a],['r',b]]){
    const fraction=Number.isFinite(value)?Math.min(1,Math.abs(value)):0;
+   const tip=el('arc'+id).parentNode.querySelector('.tip');
+   tip.style.visibility=Number.isFinite(value)?'visible':'hidden';
+   tip.style.transform='rotate('+(-120+240*fraction)+'deg)';
+   tip.classList.toggle('hot',fraction>=.8);
    el('arc'+id).style.strokeDashoffset=100-100*fraction;
    el('arc'+id).style.visibility=fraction?'visible':'hidden';
   }
